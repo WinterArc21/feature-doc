@@ -21,12 +21,6 @@ With the [skills CLI](https://skills.sh):
 npx skills add WinterArc21/feature-doc
 ```
 
-In Amp:
-
-```sh
-amp skill add WinterArc21/feature-doc/feature-doc --global
-```
-
 By hand: copy the `feature-doc/` folder into your agent's skills folder, such as `~/.claude/skills/` for Claude Code. For an agent without skill support, add the contents of `SKILL.md` to its instructions file, such as `AGENTS.md`, and ask for a feature plan.
 
 ## Use
