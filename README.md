@@ -1,6 +1,6 @@
 # feature-doc
 
-The `feature-plan` agent skill. When you propose a feature ("let's build X", "what do you think about Y"), the agent makes a simple, non-technical plan page before it writes any code:
+The `feature-doc` agent skill. When you propose a feature ("let's build X", "what do you think about Y"), the agent makes a simple, non-technical plan page before it writes any code:
 
 - Today and After, why it is worth it, and how you know it worked
 - Two or three approaches to pick from, with the user journey next to them
@@ -21,10 +21,10 @@ npx skills add WinterArc21/feature-doc
 In Amp:
 
 ```sh
-amp skill add WinterArc21/feature-doc/feature-plan --global
+amp skill add WinterArc21/feature-doc/feature-doc --global
 ```
 
-By hand: copy the `feature-plan/` folder into your agent's skills folder, such as `~/.claude/skills/` for Claude Code. For an agent without skill support, add the contents of `SKILL.md` to its instructions file, such as `AGENTS.md`, and ask for a feature plan.
+By hand: copy the `feature-doc/` folder into your agent's skills folder, such as `~/.claude/skills/` for Claude Code. For an agent without skill support, add the contents of `SKILL.md` to its instructions file, such as `AGENTS.md`, and ask for a feature plan.
 
 ## Use
 

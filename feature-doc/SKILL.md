@@ -1,5 +1,5 @@
 ---
-name: feature-plan
+name: feature-doc
 description: "Makes a simple, non-technical feature plan page before any code is written: what the feature does for the user and the business, two or three approaches to pick with radio buttons, the user journey, and what each approach breaks that works today, from the product, earlier decisions, the user's instructions, and other skills. Use when the user proposes or asks about a new feature, such as \"let's build X\", \"let's add Y\", \"what do you think about feature Z\", or \"should we have X\". Not for bug fixes, small copy or style tweaks, or technical design reviews."
 ---
 
