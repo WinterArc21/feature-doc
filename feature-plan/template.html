@@ -1,0 +1,1099 @@
+<!doctype html>
+<!--
+Feature plan page. Copy this file, replace only the `plan` object and the <title>, then show it to the user.
+Keep the markup, styles, and render code as they are. The page needs no network and no outside styles.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature plan</title>
+</head>
+<body>
+<div id="plan-page">
+	<section id="s-header"></section>
+	<section id="s-warning"></section>
+	<div class="aj">
+		<section id="s-approaches"></section>
+		<section id="s-journey"></section>
+	</div>
+	<section id="s-choices"></section>
+	<section id="s-launch"></section>
+	<section id="s-questions"></section>
+	<section id="s-notnow"></section>
+	<section id="s-picks"></section>
+</div>
+
+<style>
+	/* Always light. Every colour, font, and control style lives here, so the page looks the same in any tool. */
+	html,
+	body {
+		margin: 0;
+		background: #fff;
+		color-scheme: light;
+	}
+	#plan-page {
+		--background: #fff;
+		--foreground: #111;
+		--muted-foreground: #6b6b6b;
+		--card: #fafafa;
+		--muted: #f0f0f0;
+		--border: #e3e3e3;
+		--chart-context: #9ca3af;
+		--link: #2563eb;
+		--chart-1: #2f6fde;
+		--destructive: #dc2626;
+		--success: #16a34a;
+		box-sizing: border-box;
+		max-width: 1180px;
+		margin: 0 auto;
+		padding: 16px;
+		background: var(--background);
+		color: var(--foreground);
+		font: 13px/20px -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+		-webkit-font-smoothing: antialiased;
+	}
+	#plan-page *,
+	#plan-page *::before,
+	#plan-page *::after {
+		box-sizing: border-box;
+	}
+	.btn-row {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.caption {
+		font-size: 11px;
+		line-height: 16px;
+		color: var(--muted-foreground);
+	}
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		height: 28px;
+		padding: 0 10px;
+		border: 0;
+		border-radius: 6px;
+		font: inherit;
+		font-size: 12px;
+		font-weight: 500;
+		color: var(--foreground);
+		background: var(--muted);
+		cursor: pointer;
+	}
+	.btn.primary {
+		background: var(--foreground);
+		color: var(--background);
+	}
+	.btn.outline {
+		background: transparent;
+		box-shadow: inset 0 0 0 1px var(--border);
+	}
+	.btn.outline:hover:not(:disabled) {
+		background: var(--muted);
+	}
+	.ic {
+		flex: none;
+		width: 12px;
+		height: 12px;
+	}
+	.ic.sm {
+		width: 14px;
+		height: 14px;
+	}
+	#plan-page p {
+		margin: 0;
+		text-wrap: pretty;
+	}
+	/* Cards with a side panel: every part is a box, small parts sit two per row,
+	   and Your picks stays in view on the right. */
+	#plan-page {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 260px;
+		gap: 12px;
+		align-items: start;
+	}
+	#plan-page > * {
+		grid-column: 1 / 3;
+	}
+	#plan-page > :is(#s-choices, #s-launch, #s-questions, #s-notnow) {
+		grid-column: span 1;
+		align-self: stretch;
+	}
+	#plan-page > #s-picks {
+		grid-column: 3;
+		grid-row: 1 / span 5;
+		position: sticky;
+		top: 16px;
+	}
+	#plan-page > section:empty {
+		display: none;
+	}
+	#plan-page > :is(section:has(> .sec-h), .aj) {
+		padding: 16px;
+		border-radius: 10px;
+		background: var(--card);
+		box-shadow: inset 0 0 0 1px var(--border);
+	}
+	#plan-page > #s-picks .pl {
+		grid-template-columns: 1fr;
+		gap: 0;
+	}
+	#plan-page > #s-picks .pl dd {
+		margin-bottom: 8px;
+	}
+	.sec-h {
+		display: flex;
+		align-items: baseline;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-bottom: 12px !important;
+		font-size: 15px;
+		line-height: 22px;
+		font-weight: 500;
+	}
+	.sec-note {
+		font-weight: 400;
+		font-size: 12px;
+		color: var(--muted-foreground);
+	}
+	.mark {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		font-size: 12px;
+		line-height: 18px;
+		color: var(--c);
+	}
+	.t-clash {
+		--c: var(--destructive);
+	}
+	.t-good {
+		--c: var(--success);
+	}
+	.t-acc {
+		--c: var(--chart-1);
+	}
+	.k5 {
+		font-weight: 500;
+	}
+	.link-btn {
+		border: 0;
+		padding: 0;
+		background: none;
+		font: inherit;
+		font-size: 12px;
+		color: var(--muted-foreground);
+		text-decoration: underline;
+		text-underline-offset: 2px;
+		cursor: pointer;
+	}
+	#plan-page :focus-visible {
+		outline: 2px solid var(--link);
+		outline-offset: 1px;
+	}
+
+	/* Header: today and after */
+	.kicker {
+		font-size: 12px;
+		color: var(--chart-1);
+	}
+	.title {
+		margin-top: 4px !important;
+		font-size: 20px;
+		line-height: 28px;
+		font-weight: 500;
+		text-wrap: balance;
+	}
+	.ba {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 8px;
+		margin-top: 14px;
+	}
+	.ba > div {
+		padding: 12px;
+		border-radius: 8px;
+	}
+	.ba .today {
+		background: var(--muted);
+	}
+	.ba .after {
+		background: color-mix(in oklab, var(--chart-1) 7%, transparent);
+		box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--chart-1) 40%, transparent);
+	}
+	.ba .k {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		margin-bottom: 4px !important;
+		font-size: 12px;
+		color: var(--muted-foreground);
+	}
+	.ba .after .k {
+		color: var(--chart-1);
+	}
+	.facts {
+		display: grid;
+		grid-template-columns: max-content 1fr;
+		gap: 2px 12px;
+		margin-top: 10px;
+		font-size: 12px;
+		line-height: 18px;
+	}
+	.facts dt {
+		color: var(--muted-foreground);
+	}
+	.facts dd {
+		margin: 0;
+	}
+	.facts .src {
+		color: var(--muted-foreground);
+		font-size: 12px;
+		margin-left: 6px;
+	}
+	.facts dt.fail {
+		color: var(--destructive);
+	}
+
+	/* Clash warning: ask first */
+	.wq {
+		display: flex;
+		align-items: baseline;
+		gap: 8px;
+	}
+	.wq > span {
+		flex: 1;
+		min-width: 0;
+	}
+	.wq > svg,
+	.wq > .link-btn {
+		flex: none;
+		align-self: center;
+	}
+	.wq > svg {
+		color: var(--c);
+	}
+	.gate {
+		padding: 12px 14px;
+		border-radius: 8px;
+		background: color-mix(in oklab, var(--destructive) 7%, transparent);
+		box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--destructive) 45%, transparent);
+	}
+	.gate-h {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		font-weight: 500;
+	}
+	.gate-h > svg {
+		color: var(--destructive);
+	}
+	.gate-rule {
+		margin: 8px 0 0 22px;
+	}
+	.gate-rule .why-t {
+		margin-top: 2px !important;
+		font-size: 12px;
+		color: var(--muted-foreground);
+	}
+	.gate .btn-row {
+		margin: 12px 0 0 22px;
+	}
+
+	/* Approaches: rows */
+	.row + .row {
+		border-top: 1px solid var(--border);
+	}
+	.row {
+		position: relative;
+		display: grid;
+		grid-template-columns: 14px minmax(0, 1fr);
+		gap: 4px 12px;
+		align-items: start;
+		padding: 12px 8px;
+		cursor: pointer;
+	}
+	.row input {
+		position: absolute;
+		opacity: 0;
+		pointer-events: none;
+	}
+	.row:has(input:focus-visible) {
+		outline: 2px solid var(--link);
+		outline-offset: 2px;
+	}
+	.row:has(input:checked) {
+		background: color-mix(in oklab, var(--chart-1) 7%, transparent);
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.row:not(:has(input:checked)):hover {
+			background: var(--muted);
+		}
+	}
+	.dot {
+		width: 14px;
+		height: 14px;
+		margin-top: 3px;
+		border-radius: 50%;
+		box-shadow: inset 0 0 0 1.5px var(--chart-1);
+	}
+	.row:has(input:checked) .dot {
+		box-shadow: inset 0 0 0 4px var(--chart-1);
+	}
+	.body {
+		display: grid;
+		gap: 4px;
+		min-width: 0;
+	}
+	.name {
+		font-weight: 500;
+	}
+	.line {
+		color: var(--muted-foreground);
+		font-size: 12px;
+		line-height: 18px;
+	}
+	.gcl {
+		display: grid;
+		grid-template-columns: 44px 1fr;
+		gap: 8px;
+		font-size: 12px;
+		line-height: 18px;
+	}
+	.gcl b {
+		font-weight: 400;
+		color: var(--c);
+	}
+	.gcl.brk > span {
+		color: var(--destructive);
+	}
+	.marks {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 2px 12px;
+	}
+	/* Journey: one phone screen per step. --s scales a 76 x 132 wireframe. */
+	.phone {
+		flex: none;
+		display: flex;
+		flex-direction: column;
+		gap: calc(4px * var(--s));
+		width: calc(76px * var(--s));
+		height: calc(132px * var(--s));
+		padding: calc(6px * var(--s));
+		box-sizing: border-box;
+		overflow: hidden;
+		border-radius: calc(10px * var(--s));
+		background: var(--background);
+		box-shadow: inset 0 0 0 1.5px var(--border);
+	}
+	/* Desktop window and terminal frames: wider and shorter than a phone. */
+	.phone.f-desktop,
+	.phone.f-terminal {
+		width: calc(136px * var(--s));
+		height: calc(92px * var(--s));
+		border-radius: calc(4px * var(--s));
+	}
+	.phone.f-terminal {
+		gap: calc(2px * var(--s));
+		font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	}
+	.phone.f-terminal .sk {
+		font-family: inherit;
+	}
+	.sk.sk-line {
+		justify-content: flex-start;
+		min-height: calc(10px * var(--s));
+		padding: 0 calc(3px * var(--s));
+		background: none;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		font-size: min(calc(7px * var(--s)), 11px);
+	}
+	.f-terminal .sk.sk-line:not(.hi):not(.dim) {
+		color: var(--foreground);
+	}
+	.sk.sk-line.dim {
+		color: var(--muted-foreground);
+	}
+	.sk {
+		flex: none;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		overflow: hidden;
+		border-radius: calc(3px * var(--s));
+		font-size: min(calc(9px * var(--s)), 12px);
+		line-height: 1.15;
+		text-align: center;
+		color: var(--muted-foreground);
+		background: var(--muted);
+	}
+	.sk.hi {
+		color: var(--chart-1);
+		background: color-mix(in oklab, var(--chart-1) 14%, transparent);
+		box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--chart-1) 55%, transparent);
+	}
+	.sk.tap {
+		cursor: pointer;
+		outline: 2px solid var(--chart-1);
+		outline-offset: 1px;
+	}
+	.sk-bar {
+		height: calc(8px * var(--s));
+		background: var(--border);
+	}
+	.sk-title {
+		height: calc(6px * var(--s));
+		width: 60%;
+		background: var(--chart-context);
+		opacity: 0.6;
+	}
+	.sk-text {
+		height: calc(12px * var(--s));
+		background: repeating-linear-gradient(var(--border) 0 calc(3px * var(--s)), transparent 0 calc(5px * var(--s)));
+	}
+	.sk-text.hi {
+		background: repeating-linear-gradient(color-mix(in oklab, var(--chart-1) 60%, transparent) 0 calc(3px * var(--s)), transparent 0 calc(5px * var(--s)));
+		box-shadow: none;
+	}
+	.sk-button {
+		align-self: flex-start;
+		height: calc(14px * var(--s));
+		padding: 0 calc(6px * var(--s));
+	}
+	.sk-grid {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 2px;
+		padding: 2px;
+		background: none;
+	}
+	.sk-grid span {
+		height: calc(10px * var(--s));
+		border-radius: 2px;
+		background: var(--muted);
+	}
+
+	/* Approaches on the left, the journey of the selected one on the right. */
+	#plan-page > .aj {
+		display: grid;
+		grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+		gap: 28px;
+		align-items: start;
+	}
+	#plan-page > .aj > section {
+		min-width: 0;
+	}
+
+	/* Journey: tap through */
+	.jt {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		gap: 16px;
+		align-items: start;
+	}
+	.jt-phone {
+		display: grid;
+		gap: 6px;
+		justify-items: center;
+	}
+	.jt-swap {
+		animation: jt-fade 150ms ease-out;
+	}
+	@keyframes jt-fade {
+		from {
+			opacity: 0;
+		}
+	}
+	.jt-count {
+		font-size: 12px;
+		color: var(--muted-foreground);
+	}
+	.jt-text {
+		margin-top: 2px !important;
+		font-size: 14px;
+		line-height: 20px;
+		font-weight: 500;
+	}
+	.jt-nav {
+		margin-top: 12px;
+	}
+	.jt-nav .btn:disabled {
+		opacity: 0.45;
+		cursor: default;
+	}
+	.jt-steps {
+		margin: 12px 0 0;
+		padding: 0;
+		list-style: none;
+		display: grid;
+		gap: 2px;
+	}
+	.jt-steps button {
+		display: grid;
+		grid-template-columns: 24px 1fr;
+		gap: 10px;
+		align-items: center;
+		width: 100%;
+		padding: 4px;
+		border: 0;
+		border-radius: 6px;
+		background: none;
+		font: inherit;
+		color: var(--muted-foreground);
+		text-align: left;
+		cursor: pointer;
+	}
+	.jt-steps button[aria-current='true'] {
+		color: var(--foreground);
+		background: color-mix(in oklab, var(--chart-1) 8%, transparent);
+	}
+	.jt-steps button:not([aria-current='true']) .step {
+		color: var(--muted-foreground);
+		background: var(--muted);
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.jt-steps button:not([aria-current='true']):hover {
+			background: var(--muted);
+		}
+	}
+	.step {
+		display: grid;
+		place-items: center;
+		width: 24px;
+		height: 24px;
+		border-radius: 50%;
+		font-size: 12px;
+		font-variant-numeric: tabular-nums;
+		color: var(--chart-1);
+		background: color-mix(in oklab, var(--chart-1) 16%, transparent);
+	}
+
+	/* Small choices */
+	.choice {
+		margin-bottom: 14px;
+	}
+	.choice:last-child {
+		margin-bottom: 0;
+	}
+	.choice > p {
+		margin-bottom: 6px !important;
+	}
+	.opts {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 20px;
+	}
+	.opt {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 28px;
+		cursor: pointer;
+	}
+	.opt input {
+		margin: 0;
+		accent-color: var(--chart-1);
+	}
+	.rec {
+		font-size: 12px;
+		color: var(--muted-foreground);
+	}
+
+	/* Open questions */
+	.qs {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: grid;
+		gap: 12px;
+	}
+	.qs .hint {
+		margin-top: 2px !important;
+		font-size: 12px;
+		line-height: 18px;
+		color: var(--muted-foreground);
+	}
+	.qs input {
+		box-sizing: border-box;
+		width: 100%;
+		margin-top: 6px;
+		padding: 6px 10px;
+		border: 0;
+		border-radius: 6px;
+		font: inherit;
+		color: var(--foreground);
+		background: var(--card);
+		box-shadow: inset 0 0 0 1px var(--border);
+	}
+	.qs input::placeholder {
+		color: var(--muted-foreground);
+	}
+	.qs input:focus {
+		outline: none;
+		box-shadow: inset 0 0 0 1.5px var(--chart-1);
+	}
+
+	/* Not in this version */
+	.notnow {
+		margin: 0;
+		padding-left: 18px;
+		display: grid;
+		gap: 2px;
+		color: var(--muted-foreground);
+	}
+
+	/* Your picks: summary list */
+	.pl {
+		display: grid;
+		grid-template-columns: max-content 1fr;
+		gap: 4px 16px;
+		margin: 0 0 12px;
+	}
+	.pl dt {
+		color: var(--muted-foreground);
+	}
+	.pl dd {
+		margin: 0;
+	}
+
+	@media (max-width: 900px) {
+		#plan-page {
+			grid-template-columns: minmax(0, 1fr) 220px;
+		}
+		#plan-page > *,
+		#plan-page > :is(#s-choices, #s-launch, #s-questions, #s-notnow) {
+			grid-column: 1;
+		}
+		#plan-page > #s-picks {
+			grid-column: 2;
+			grid-row: 1 / span 8;
+		}
+		#plan-page > .aj {
+			grid-template-columns: 1fr;
+		}
+	}
+	@media (max-width: 600px) {
+		#plan-page {
+			grid-template-columns: 1fr;
+		}
+		#plan-page > * {
+			grid-column: 1 !important;
+		}
+		#plan-page > #s-picks {
+			grid-row: auto;
+			position: static;
+		}
+	}
+	@media (max-width: 480px) {
+		/* A wide window frame goes above its step text on a phone. */
+		.jt:has(.f-desktop, .f-terminal) {
+			grid-template-columns: 1fr;
+		}
+		.ba {
+			grid-template-columns: 1fr;
+		}
+		#plan-page > .aj {
+			grid-template-columns: 1fr;
+		}
+		.facts,
+		.pl {
+			grid-template-columns: 1fr;
+			gap: 0;
+		}
+		.facts dd,
+		.pl dd {
+			margin-bottom: 6px;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.jt-swap {
+			animation: none;
+		}
+	}
+	@media print {
+		[data-act='copy'],
+		.copy-note {
+			display: none;
+		}
+	}
+</style>
+
+<script>
+	{
+		// Replace this object. Plain words only, short sentences, no technical terms.
+		const plan = {
+			feature: 'Study sheets that read well on a phone',
+			summary: 'On a phone, study sheets shrink. The text is too small.',
+			after: 'Students read every card at full size. No zooming.',
+			frame: 'phone', // what the journey draws: 'phone', 'desktop' (a browser or app window), or 'terminal'
+			person: 'student', // who uses it, singular, used in "What the student does"
+			why: [
+				{ k: 'For students', v: 'Revise on the bus without zooming.' },
+				{ k: 'For Cramboard', v: 'Most students open links on a phone.' },
+			],
+			success: 'Students read sheets on phones without zooming.',
+			worth: 'Every student on a phone zooms today, on every sheet.', // why build it at all, from facts you read. Any fact line can be { t, from } when it uses real data.
+			fail: 'Students who like the one-page view may feel it is gone.', // the most likely reason it fails
+			selected: null, // set to an approach id once the user picks; null opens on the recommended one
+			// journey: three to five steps. step: what the person does and sees. screen: the phone at that moment, top to bottom.
+			// Screen parts, k: bar, title, text, card, image, button, grid (a shrunk full page), line (one line of words: a command, output, or a menu item).
+			// h: height in pixels for card and image. dim: true greys out a line.
+			// hi: true marks what this approach adds or changes. tap: true marks what the person taps, clicks, or types next. label: one to four words.
+			approaches: [
+				{
+					id: 'stack',
+					name: 'Stack the cards',
+					line: 'On a phone, cards sit in one column.',
+					recommended: true,
+					journey: [
+						{ step: 'Opens a study sheet.', screen: [{ k: 'bar' }, { k: 'title' }, { k: 'card', h: 40, label: 'Card 1' }, { k: 'card', h: 40, label: 'Card 2' }] },
+						{ step: 'Sees card 1 at full width.', screen: [{ k: 'bar' }, { k: 'card', h: 72, hi: true, label: 'Card 1, full width' }, { k: 'card', h: 30, label: 'Card 2' }] },
+						{ step: 'Scrolls down through the cards.', screen: [{ k: 'bar' }, { k: 'card', h: 14 }, { k: 'card', h: 48, hi: true, label: 'Card 2' }, { k: 'card', h: 40, hi: true, label: 'Card 3' }] },
+						{ step: 'Taps Export to get the full sheet.', screen: [{ k: 'bar' }, { k: 'button', hi: true, tap: true, label: 'Export' }, { k: 'card', h: 40, label: 'Card 1' }, { k: 'card', h: 40, label: 'Card 2' }] },
+					],
+					good: ['Easy to read. No extra taps.'],
+					cost: ['Loses the one-page look on phones.'],
+				},
+				{
+					id: 'zoom',
+					name: 'Tap to open a card',
+					line: 'The full sheet stays. Tap a card to read it big.',
+					journey: [
+						{ step: 'Opens a sheet. Sees the whole page.', screen: [{ k: 'bar' }, { k: 'title' }, { k: 'grid' }] },
+						{ step: 'Taps a card.', screen: [{ k: 'bar' }, { k: 'title' }, { k: 'grid', hi: true, tap: true }] },
+						{ step: 'Reads it full screen. Swipes to the next.', screen: [{ k: 'bar' }, { k: 'card', h: 96, hi: true, label: 'Card 3, swipe for next' }] },
+						{ step: 'Taps Close to go back.', screen: [{ k: 'bar' }, { k: 'button', hi: true, tap: true, label: 'Close' }, { k: 'grid' }] },
+					],
+					good: ['Keeps the one-page view.'],
+					cost: ['One tap per card. Students may not know to tap.'],
+				},
+				{
+					id: 'text',
+					name: 'Reading mode',
+					line: 'A button turns the sheet into plain text.',
+					journey: [
+						{ step: 'Opens a study sheet.', screen: [{ k: 'bar' }, { k: 'button', label: 'Reading' }, { k: 'card', h: 40 }, { k: 'card', h: 40 }] },
+						{ step: 'Taps Reading.', screen: [{ k: 'bar' }, { k: 'button', hi: true, tap: true, label: 'Reading' }, { k: 'card', h: 40 }, { k: 'card', h: 40 }] },
+						{ step: 'Reads plain headings and points.', screen: [{ k: 'bar' }, { k: 'title' }, { k: 'text', hi: true }, { k: 'text', hi: true }, { k: 'title' }, { k: 'text', hi: true }] },
+					],
+					good: ['Easiest to read.'],
+					cost: ['No pictures or colours.'],
+				},
+			],
+			// At most two. for: approach ids it applies to; leave it out when it applies to every approach.
+			choices: [
+				{ id: 'switch', q: 'Add a button back to the full sheet?', options: ['Yes', 'No, keep it simple'], recommended: 0, for: ['stack', 'text'] },
+			],
+			// How people find it and who gets it first. Options come only from what the product has:
+			// plans such as Pro, test or beta accounts, a what's new screen, emails. recommended: option indexes ticked at the start.
+			launch: [
+				{ id: 'find', q: 'How students find it', options: ['Nothing new, it just works on phones', 'A short tip the first time'], recommended: [0] },
+				{ id: 'who', q: 'Who gets it first', options: ['Everyone', 'Test accounts first'], recommended: [0] },
+			],
+			// Things only the user knows. hint: why it matters, in one line.
+			questions: [
+				{ id: 'share', q: 'Do students share sheet links?', hint: 'If yes, shared links must work on phones.' },
+				{ id: 'print', q: 'Should printing from a phone change?', hint: 'Today it prints the full sheet.' },
+			],
+			// Things that work today: from the product, earlier decisions, the user's own instructions, and other skills.
+			// from: where it is written. breaks: approach id -> what stops working, in words the user already knows.
+			// List only what at least one approach breaks; leave out approaches that break nothing.
+			rules: [
+				{ rule: 'Tap a line to see where it came from.', from: 'Cramboard README', breaks: { zoom: 'Tapping a line no longer shows where it came from.' } },
+				{ rule: 'Sheets are drawn, not plain text.', from: 'Cramboard README', breaks: { text: 'Sheets lose their drawings.' } },
+				],
+			notNow: ['A phone layout for Boards', 'Saving style choices after reload'],
+		}
+
+		const $ = (id) => document.getElementById(id)
+		const esc = (s) =>
+			String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch])
+		const ICONS = {
+			'circle-x': '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/>',
+			check: '<path d="M20 6 9 17l-5-5"/>',
+			minus: '<path d="M5 12h14"/>',
+			'arrow-right': '<path d="M5 12h14M12 5l7 7-7 7"/>',
+			copy: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+		}
+		const icon = (name, size = 'xs') =>
+			`<svg class="ic ${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`
+		const breaks = (r, id) => (r.breaks || {})[id]
+		const broken = (id) => plan.rules.filter((r) => breaks(r, id))
+		const secH = (label, note) => `<p class="sec-h">${label}${note ? `<span class="sec-note">${note}</span>` : ''}</p>`
+
+		const state = {
+			approach: plan.selected || (plan.approaches.find((a) => a.recommended) || plan.approaches[0]).id,
+			choices: Object.fromEntries(plan.choices.map((c) => [c.id, c.recommended ?? 0])),
+			answers: {},
+			launch: Object.fromEntries((plan.launch || []).map((l) => [l.id, [...(l.recommended || [])]])),
+			accepted: {},
+			copied: false,
+		}
+		const current = () => plan.approaches.find((a) => a.id === state.approach)
+		const choicesFor = (id) => plan.choices.filter((c) => !c.for || c.for.includes(id))
+		// The approach that breaks the fewest things; the recommended one wins a tie.
+		const safest = () =>
+			[...plan.approaches].sort((a, b) => broken(a.id).length - broken(b.id).length || (b.recommended ? 1 : 0) - (a.recommended ? 1 : 0))[0]
+
+		const marks = (a) => (a.recommended ? `<span class="marks"><span class="mark t-acc">Suggested</span></span>` : '')
+
+		const phone = (items, scale) =>
+			`<div class="phone f-${esc(plan.frame || 'phone')}" style="--s: ${scale}" aria-hidden="true">${(items || [])
+				.map((s) => {
+					const cls = `sk sk-${s.k}${s.hi ? ' hi' : ''}${s.tap ? ' tap' : ''}${s.dim ? ' dim' : ''}`
+					const act = s.tap ? 'data-act="jnext"' : ''
+					if (s.k === 'grid') return `<div class="${cls}" ${act}>${'<span></span>'.repeat(9)}</div>`
+					const h = s.k === 'card' || s.k === 'image' ? `style="height: calc(${s.h || 30}px * var(--s))"` : ''
+					return `<div class="${cls}" ${h} ${act}>${s.label && s.k !== 'text' && s.k !== 'title' ? esc(s.label) : ''}</div>`
+				})
+				.join('')}</div>`
+		// Journey step shown for the selected approach; back to step 1 when the approach changes.
+		const jst = { step: 0, for: null }
+
+		const picksText = () => {
+			const a = current()
+			const parts = [`Feature plan picks for "${plan.feature}": ${a.name}.`]
+			choicesFor(a.id).forEach((c) => parts.push(`${c.q} ${c.options[state.choices[c.id]]}.`))
+			launchPicks().forEach(([l, v]) => parts.push(`${l.q}: ${v}.`))
+			plan.questions.forEach((q) => {
+				const v = (state.answers[q.id] || '').trim()
+				if (v) parts.push(`${q.q} ${v}`)
+			})
+			const b = broken(a.id)
+			if (b.length) parts.push(`I accept that it breaks: ${b.map((r) => `${r.breaks[a.id]} (${r.from})`).join('; ')}`)
+			return parts.join(' ')
+		}
+
+		// A fact is a string, or { t, from } when it comes from real data, such as { t: '38 tickets asked for this.', from: 'Zendesk, 90 days' }.
+		const fact = (v) => (typeof v === 'string' ? esc(v) : `${esc(v.t)}<span class="src">${esc(v.from)}</span>`)
+
+		const header = () => `<p class="kicker">Feature plan</p><p class="title">${esc(plan.feature)}</p>
+			<div class="ba">
+				<div class="today"><p class="k">${icon('minus')}Today</p><p>${esc(plan.summary)}</p></div>
+				<div class="after"><p class="k">${icon('arrow-right')}After</p><p>${esc(plan.after)}</p></div>
+			</div>
+			<dl class="facts">
+				${plan.worth ? `<dt>Worth it</dt><dd>${fact(plan.worth)}</dd>` : ''}
+				${plan.why.map((w) => `<dt>${esc(w.k)}</dt><dd>${fact(w.v)}</dd>`).join('')}
+				${plan.success ? `<dt>How we know it worked</dt><dd>${fact(plan.success)}</dd>` : ''}
+				${plan.fail ? `<dt class="fail">Might fail</dt><dd>${fact(plan.fail)}</dd>` : ''}
+			</dl>`
+
+		function warning() {
+			if (!plan.rules.length) return ''
+			const a = current()
+			const b = broken(a.id)
+			// Shows only when the selected approach breaks something; the rows show the rest.
+			if (!b.length) return ''
+			if (state.accepted[a.id])
+				return `<p class="wq" style="--c: var(--muted-foreground)">${icon('check', 'sm')}<span>You accepted what ${esc(a.name)} breaks.</span><button class="link-btn" data-act="unaccept" data-fk="unaccept">Undo</button></p>`
+			const best = safest()
+			return `<div class="gate">
+				<p class="gate-h">${icon('circle-x', 'sm')}${esc(a.name)} breaks ${b.length > 1 ? `${b.length} things that work today` : 'something that works today'}</p>
+				${b.map((r) => `<div class="gate-rule"><p>${esc(r.breaks[a.id])}</p><p class="why-t">Today: ${esc(r.rule)} From ${esc(r.from)}.</p></div>`).join('')}
+				<div class="btn-row">
+					<button class="btn outline sm" data-act="accept" data-fk="accept">Break it anyway</button>
+					${broken(best.id).length < b.length ? `<button class="btn primary sm" data-act="pick" data-id="${esc(best.id)}" data-fk="best">Use ${esc(best.name)}</button>` : ''}
+				</div>
+			</div>`
+		}
+
+		const approaches = () =>
+			secH('Pick an approach') +
+			`<div class="rows" role="radiogroup" aria-label="Approach">${plan.approaches
+				.map(
+					(a) => `<label class="row">
+						<input type="radio" name="approach" value="${esc(a.id)}" data-fk="ap-${esc(a.id)}" ${a.id === state.approach ? 'checked' : ''}>
+						<span class="dot"></span>
+						<span class="body">
+							<span class="name">${esc(a.name)}</span>
+							<span class="line">${esc(a.line)}</span>
+							<span class="gcl t-good"><b>Good</b><span>${a.good.map(esc).join(' ')}</span></span>
+							<span class="gcl t-clash"><b>Cost</b><span>${a.cost.map(esc).join(' ')}</span></span>
+							${broken(a.id).map((r) => `<span class="gcl brk t-clash"><b>Breaks</b><span>${esc(r.breaks[a.id])}</span></span>`).join('')}
+							${marks(a)}
+						</span>
+					</label>`,
+				)
+				.join('')}</div>`
+
+		const journey = () => {
+			const a = current()
+			if (jst.for !== a.id) jst.step = 0
+			jst.for = a.id
+			const n = a.journey.length
+			const i = Math.min(jst.step, n - 1)
+			const hasTap = (a.journey[i].screen || []).some((s) => s.tap)
+			return (
+				secH('What the ' + esc(plan.person) + ' does', `with "${esc(a.name)}"`) +
+				`<div class="jt">
+					<div class="jt-phone"><div class="jt-swap">${phone(a.journey[i].screen, 1.5)}</div></div>
+					<div>
+						<p class="jt-count">Step ${i + 1} of ${n}</p>
+						<p class="jt-text">${esc(a.journey[i].step)}</p>
+						<div class="btn-row jt-nav">
+							<button class="btn outline sm" data-act="jprev" data-fk="jprev" ${i === 0 ? 'disabled' : ''}>Back</button>
+							<button class="btn primary sm" data-act="${i === n - 1 ? 'jreset' : 'jnext'}" data-fk="jnext">${i === n - 1 ? 'Start again' : 'Next'}</button>
+						</div>
+						${hasTap ? `<p class="caption" style="margin-top: 8px">Or ${(plan.frame || 'phone') === 'phone' ? 'tap' : 'click'} the outlined part</p>` : ''}
+					</div>
+				</div>
+				<ol class="jt-steps">${a.journey
+					.map((s, k) => `<li><button data-act="jgo" data-i="${k}" data-fk="jgo-${k}" aria-current="${k === i}"><span class="step">${k + 1}</span><span>${esc(s.step)}</span></button></li>`)
+					.join('')}</ol>`
+			)
+		}
+
+		const choices = () => {
+			const a = current()
+			const list = choicesFor(a.id)
+			if (!list.length) return ''
+			return (
+				secH('Small choices', `for "${esc(a.name)}"`) +
+				list
+					.map(
+						(c) => `<div class="choice" role="radiogroup" aria-label="${esc(c.q)}"><p>${esc(c.q)}</p><div class="opts">${c.options
+							.map(
+								(o, i) => `<label class="opt"><input type="radio" name="ch-${esc(c.id)}" value="${i}" data-fk="ch-${esc(c.id)}-${i}" ${
+									state.choices[c.id] === i ? 'checked' : ''
+								}>${esc(o)}${i === c.recommended ? ' <span class="rec">(suggested)</span>' : ''}</label>`,
+							)
+							.join('')}</div></div>`,
+					)
+					.join('')
+			)
+		}
+
+		const launchGroups = () => (plan.launch || []).filter((l) => l.options.length > 1)
+		const launchPicks = () =>
+			launchGroups()
+				.filter((l) => state.launch[l.id].length)
+				.map((l) => [l, state.launch[l.id].map((i) => l.options[i]).join(', ')])
+		const launch = () =>
+			launchGroups().length
+				? secH('Launch', 'Tick all that fit.') +
+					launchGroups()
+						.map(
+							(l) => `<div class="choice"><p>${esc(l.q)}</p><div class="opts">${l.options
+								.map(
+									(o, i) => `<label class="opt"><input type="checkbox" name="ln-${esc(l.id)}" value="${i}" data-fk="ln-${esc(l.id)}-${i}" ${
+										state.launch[l.id].includes(i) ? 'checked' : ''
+									}>${esc(o)}${(l.recommended || []).includes(i) ? ' <span class="rec">(suggested)</span>' : ''}</label>`,
+								)
+								.join('')}</div></div>`,
+						)
+						.join('')
+				: ''
+
+		const questions = () =>
+			plan.questions.length
+				? secH('Open questions', 'Answer what you can.') +
+					`<ol class="qs">${plan.questions
+						.map(
+							(q) => `<li><p>${esc(q.q)}</p>${q.hint ? `<p class="hint">${esc(q.hint)}</p>` : ''}
+								<input type="text" name="q-${esc(q.id)}" data-fk="q-${esc(q.id)}" value="${esc(state.answers[q.id] || '')}" placeholder="Your answer" autocomplete="off"></li>`,
+						)
+						.join('')}</ol>`
+				: ''
+
+		const notNow = () =>
+			plan.notNow.length ? secH('Not in this version') + `<ul class="notnow">${plan.notNow.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''
+
+		const picks = () => {
+			const a = current()
+			const b = broken(a.id)
+			const answered = plan.questions.filter((q) => (state.answers[q.id] || '').trim())
+			return secH('Your picks') + `
+				<dl class="pl">
+					<dt>Approach</dt><dd>${esc(a.name)}</dd>
+					${choicesFor(a.id).map((c) => `<dt>${esc(c.q)}</dt><dd>${esc(c.options[state.choices[c.id]])}</dd>`).join('')}
+					${launchPicks().map(([l, v]) => `<dt>${esc(l.q)}</dt><dd>${esc(v)}</dd>`).join('')}
+					${answered.map((q) => `<dt>${esc(q.q)}</dt><dd>${esc(state.answers[q.id].trim())}</dd>`).join('')}
+					${b.length ? `<dt>You accept breaking</dt><dd>${b.map((r) => esc(r.breaks[a.id])).join('<br>')}</dd>` : ''}
+				</dl>
+				<div class="btn-row">
+					<button class="btn primary sm" data-act="copy" data-fk="copy">${icon(state.copied ? 'check' : 'copy')}${state.copied ? 'Copied' : 'Copy my picks'}</button>
+					<span class="caption copy-note">Paste in chat to start.</span>
+				</div>`
+		}
+
+		function render() {
+			const fk = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.fk : null
+			$('s-header').innerHTML = header()
+			$('s-warning').innerHTML = warning()
+			$('s-approaches').innerHTML = approaches()
+			$('s-journey').innerHTML = journey()
+			$('s-choices').innerHTML = choices()
+			$('s-launch').innerHTML = launch()
+			$('s-questions').innerHTML = questions()
+			$('s-notnow').innerHTML = notNow()
+			$('s-picks').innerHTML = picks()
+			if (fk) {
+				const el = document.querySelector(`[data-fk="${fk}"]`)
+				if (el) el.focus({ preventScroll: true })
+			}
+		}
+
+		const page = $('plan-page')
+
+		page.addEventListener('change', (e) => {
+			const t = e.target
+			if (t.name === 'approach') state.approach = t.value
+			else if (t.name && t.name.startsWith('ch-')) state.choices[t.name.slice(3)] = Number(t.value)
+			else if (t.name && t.name.startsWith('ln-')) {
+				const id = t.name.slice(3)
+				const v = Number(t.value)
+				state.launch[id] = t.checked ? [...state.launch[id], v].sort((x, y) => x - y) : state.launch[id].filter((x) => x !== v)
+			}
+			else return
+			render()
+		})
+		// Answers update the picks without re-rendering the field being typed in.
+		page.addEventListener('input', (e) => {
+			const t = e.target
+			if (!t.name || !t.name.startsWith('q-')) return
+			state.answers[t.name.slice(2)] = t.value
+			$('s-picks').innerHTML = picks()
+		})
+		page.addEventListener('click', async (e) => {
+			const b = e.target.closest('[data-act]')
+			if (!b) return
+			const act = b.dataset.act
+			if (act === 'pick') state.approach = b.dataset.id
+			else if (act === 'accept') state.accepted[state.approach] = true
+			else if (act === 'unaccept') delete state.accepted[state.approach]
+			else if (act === 'jnext') jst.step = Math.min(current().journey.length - 1, jst.step + 1)
+			else if (act === 'jprev') jst.step = Math.max(0, jst.step - 1)
+			else if (act === 'jgo') jst.step = Number(b.dataset.i)
+			else if (act === 'jreset') jst.step = 0
+			else if (act === 'copy') {
+				try {
+					await navigator.clipboard.writeText(picksText())
+				} catch {
+					const range = document.createRange()
+					range.selectNodeContents(page.querySelector('.pl'))
+					getSelection().removeAllRanges()
+					getSelection().addRange(range)
+				}
+				state.copied = true
+				render()
+				setTimeout(() => {
+					state.copied = false
+					render()
+				}, 1600)
+				return
+			}
+			render()
+		})
+
+		render()
+	}
+</script>
+</body>
+</html>
