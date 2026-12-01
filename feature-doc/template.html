@@ -639,6 +639,23 @@ Keep the markup, styles, and render code as they are. The page needs no network 
 		box-shadow: inset 0 0 0 1.5px var(--chart-1);
 	}
 
+	/* Copy fallback when the tool blocks the clipboard */
+	.copy-manual {
+		display: block;
+		width: 100%;
+		min-height: 96px;
+		margin-top: 8px;
+		padding: 6px 10px;
+		border: 0;
+		border-radius: 6px;
+		font: inherit;
+		font-size: 13px;
+		color: var(--foreground);
+		background: var(--card);
+		box-shadow: inset 0 0 0 1.5px var(--chart-1);
+		resize: vertical;
+	}
+
 	/* Not in this version */
 	.notnow {
 		margin: 0;
@@ -718,7 +735,8 @@ Keep the markup, styles, and render code as they are. The page needs no network 
 	}
 	@media print {
 		[data-act='copy'],
-		.copy-note {
+		.copy-note,
+		.copy-manual {
 			display: none;
 		}
 	}
@@ -1018,9 +1036,10 @@ Keep the markup, styles, and render code as they are. The page needs no network 
 					${b.length ? `<dt>You accept breaking</dt><dd>${b.map((r) => esc(r.breaks[a.id])).join('<br>')}</dd>` : ''}
 				</dl>
 				<div class="btn-row">
-					<button class="btn primary sm" data-act="copy" data-fk="copy">${icon(state.copied ? 'check' : 'copy')}${state.copied ? 'Copied' : 'Copy my picks'}</button>
-					<span class="caption copy-note">Paste in chat to start.</span>
-				</div>`
+					<button class="btn primary sm" data-act="copy" data-fk="copy">${icon(state.copied === true ? 'check' : 'copy')}${state.copied === true ? 'Copied' : 'Copy my picks'}</button>
+					<span class="caption copy-note">${state.copied === 'manual' ? 'This window blocks copying. Copy the text below.' : 'Paste in chat to start.'}</span>
+				</div>
+				${state.copied === 'manual' ? `<textarea class="copy-manual" readonly>${esc(picksText())}</textarea>` : ''}`
 		}
 
 		function render() {
@@ -1073,20 +1092,38 @@ Keep the markup, styles, and render code as they are. The page needs no network 
 			else if (act === 'jgo') jst.step = Number(b.dataset.i)
 			else if (act === 'jreset') jst.step = 0
 			else if (act === 'copy') {
+				// Chat tools often show this page in a frame that blocks the clipboard API.
+				// Then try the older copy command, and if that fails too, show the text to copy by hand.
+				const text = picksText()
+				let ok = false
 				try {
-					await navigator.clipboard.writeText(picksText())
+					await navigator.clipboard.writeText(text)
+					ok = true
 				} catch {
-					const range = document.createRange()
-					range.selectNodeContents(page.querySelector('.pl'))
-					getSelection().removeAllRanges()
-					getSelection().addRange(range)
+					const ta = document.createElement('textarea')
+					ta.value = text
+					ta.setAttribute('readonly', '')
+					ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'
+					document.body.appendChild(ta)
+					ta.select()
+					try {
+						ok = document.execCommand('copy')
+					} catch {}
+					ta.remove()
 				}
-				state.copied = true
+				state.copied = ok || 'manual'
 				render()
-				setTimeout(() => {
-					state.copied = false
-					render()
-				}, 1600)
+				if (ok)
+					setTimeout(() => {
+						state.copied = false
+						render()
+					}, 1600)
+				else {
+					const box = page.querySelector('.copy-manual')
+					box.style.height = box.scrollHeight + 4 + 'px'
+					box.focus()
+					box.select()
+				}
 				return
 			}
 			render()
