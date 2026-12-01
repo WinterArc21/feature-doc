@@ -2,6 +2,9 @@
 
 The `feature-doc` agent skill. When you propose a feature ("let's build X", "what do you think about Y"), the agent makes a simple, non-technical plan page before it writes any code:
 
+![A sample plan page: picking an approach shows its journey next to it](docs/sample.png)
+
+
 - Today and After, why it is worth it, and how you know it worked
 - Two or three approaches to pick from, with the user journey next to them
 - What each approach breaks that works today
